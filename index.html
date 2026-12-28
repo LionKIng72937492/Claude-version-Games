@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Ppp7kq9lORmmfYnuUBEBTIuQZVY7cNO9nNPaQldM0LU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://tmfjoqoghivomicmbjlx.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>My Game Hub - Arcade & Games</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="terra-ascend/css/hub-card.css">
+  <style>
+    :root {
+      --primary: #00f0ff;
+      --secondary: #ff007f;
+      --accent: #ffe600;
+      --success: #39ff14;
+      --dark-bg: #060412;
+      --card-bg: rgba(16, 12, 36, 0.82);
+      --border-glow: rgba(0, 240, 255, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 20%, #150d38 0%, #08051a 50%, #03020a 100%);
+      font-family: 'Rajdhani', sans-serif;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Ambient animated canvas background */
+    #bg-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+
+    /* Vignette & scanline */
+    .vignette {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.85);
+      z-index: 1;
+    }
+
+    /* Header */
+    header {
+      position: relative;
+      z-index: 2;
+      margin-top: 50px;
+      margin-bottom: 45px;
+      text-align: center;
+      padding: 0 20px;
+    }
+
+    .hub-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(34px, 5vw, 56px);
+      font-weight: 900;
+      letter-spacing: 5px;
+      background: linear-gradient(135deg, #00f0ff 0%, #ffffff 50%, #ff007f 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 35px rgba(0, 240, 255, 0.55);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    .hub-subtitle {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: clamp(16px, 2vw, 20px);
+      font-weight: 600;
+      letter-spacing: 3px;
+      color: #8da6d6;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .hub-subtitle::before,
+    .hub-subtitle::after {
+      content: '';
+      display: inline-block;
+      width: 40px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #00f0ff);
+    }
+    .hub-subtitle::after {
+      background: linear-gradient(90deg, #ff007f, transparent);
+    }
+
+    /* Main Container */
+    main {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1100px;
+      padding: 0 24px 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 36px;
+    }
+
+    /* Section Header */
+    .section-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 18px;
+      letter-spacing: 3px;
+      color: #ffe600;
+      text-shadow: 0 0 10px rgba(255, 230, 0, 0.6);
+      align-self: flex-start;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Game Cards Grid */
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 30px;
+      width: 100%;
+    }
+
+    /* Featured Game Card */
+    .game-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid var(--border-glow);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.6), 0 0 25px rgba(0, 240, 255, 0.18);
+      transition: all 0.35s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .game-card:hover {
+      transform: translateY(-8px) scale(1.02);
+      border-color: #00f0ff;
+      box-shadow: 0 15px 45px rgba(0, 0, 0, 0.75), 0 0 45px rgba(0, 240, 255, 0.45);
+    }
+
+    /* Visual Banner / Artwork Preview */
+    .card-banner {
+      width: 100%;
+      height: 220px;
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #180d38 0%, #070316 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-bottom: 1px solid rgba(0, 240, 255, 0.2);
+    }
+
+    .banner-graphic {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Stylized Mini Ship Art */
+    .ship-icon {
+      width: 78px;
+      height: 84px;
+      filter: drop-shadow(0 0 18px #00f0ff);
+      transition: transform 0.35s ease;
+      animation: float-ship 3s ease-in-out infinite alternate;
+    }
+
+    .game-card:hover .ship-icon {
+      transform: scale(1.15) translateY(-6px);
+      filter: drop-shadow(0 0 28px #00f0ff) drop-shadow(0 0 40px #ff007f);
+    }
+
+    @keyframes float-ship {
+      from { transform: translateY(-4px); }
+      to { transform: translateY(4px); }
+    }
+
+    .card-badge {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      max-width: calc(50% - 22px);
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      background: linear-gradient(135deg, #ff007f, #a855f7);
+      color: #fff;
+      font-family: 'Orbitron', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.1px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      box-shadow: 0 0 12px rgba(255, 0, 127, 0.6);
+      text-transform: uppercase;
+    }
+
+    .card-badge.tag-60fps {
+      right: auto;
+      left: 14px;
+      background: rgba(10, 25, 45, 0.85);
+      border: 1px solid #00f0ff;
+      color: #00f0ff;
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.35);
+    }
+
+    /* Card Details */
+    .card-content {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .game-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-shadow: 0 0 10px var(--primary);
+    }
+
+    .game-desc {
+      font-size: 15px;
+      color: #a4b8df;
+      line-height: 1.5;
+    }
+
+    .feature-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .feature-tag {
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-family: 'Orbitron', monospace;
+      color: #cde4ff;
+    }
+
+    /* Launch Button */
+    .card-btn {
+      background: linear-gradient(135deg, #00f0ff, #0077ff);
+      color: #05040d;
+      border: none;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 15px;
+      letter-spacing: 2.5px;
+      padding: 14px 24px;
+      border-radius: 12px;
+      text-align: center;
+      text-transform: uppercase;
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.5);
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .game-card:hover .card-btn {
+      background: linear-gradient(135deg, #4ef2ff, #0099ff);
+      box-shadow: 0 0 30px rgba(0, 240, 255, 0.85);
+      transform: scale(1.02);
+    }
+
+    /* CELL WARS — scoped bio-arena identity */
+    .cellwars-card {
+      border-color: rgba(60, 245, 198, 0.34);
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.6), 0 0 25px rgba(60, 245, 198, 0.14);
+    }
+
+    .cellwars-card:hover {
+      border-color: #3cf5c6;
+      box-shadow: 0 15px 45px rgba(0, 0, 0, 0.75), 0 0 45px rgba(60, 245, 198, 0.4);
+    }
+
+    .cellwars-banner {
+      background:
+        radial-gradient(circle at 54% 48%, rgba(30, 130, 112, 0.32) 0%, rgba(7, 24, 32, 0.9) 46%, #05040d 100%);
+      border-bottom-color: rgba(60, 245, 198, 0.25);
+    }
+
+    .cellwars-card .card-badge {
+      right: 14px;
+      background: linear-gradient(135deg, #3cf5c6, #c8ff63);
+      color: #04130f;
+      box-shadow: 0 0 14px rgba(60, 245, 198, 0.5);
+    }
+
+    .cellwars-card .card-badge.tag-bio {
+      right: auto;
+      left: 14px;
+      background: rgba(5, 24, 22, 0.82);
+      border: 1px solid rgba(60, 245, 198, 0.5);
+      color: #9effe6;
+      box-shadow: 0 0 10px rgba(60, 245, 198, 0.2);
+    }
+
+    .cellwars-art {
+      width: 100%;
+      height: 100%;
+      display: block;
+      transition: transform 0.4s ease;
+    }
+
+    .cellwars-card:hover .cellwars-art {
+      transform: scale(1.035);
+    }
+
+    .cellwars-cell-main,
+    .cellwars-cell-lime,
+    .cellwars-cell-magenta {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .cellwars-cell-main {
+      animation: cellwars-float 4.6s ease-in-out infinite;
+    }
+
+    .cellwars-cell-lime {
+      animation: cellwars-float 5.4s ease-in-out -1.4s infinite reverse;
+    }
+
+    .cellwars-cell-magenta {
+      animation: cellwars-float 4.1s ease-in-out -2.2s infinite;
+    }
+
+    @keyframes cellwars-float {
+      0%, 100% { transform: translateY(-3px) scale(1); }
+      50% { transform: translateY(3px) scale(1.018); }
+    }
+
+    .cellwars-card .game-title {
+      color: #dffff8;
+      text-shadow: 0 0 12px rgba(60, 245, 198, 0.8);
+    }
+
+    .cellwars-card .card-btn {
+      background: linear-gradient(135deg, #3cf5c6, #0fb89a);
+      box-shadow: 0 0 20px rgba(60, 245, 198, 0.4);
+    }
+
+    .cellwars-card:hover .card-btn {
+      background: linear-gradient(135deg, #9effe6, #3cf5c6);
+      box-shadow: 0 0 30px rgba(60, 245, 198, 0.75);
+    }
+
+    .cellwars-card .feature-tag {
+      background: rgba(60, 245, 198, 0.07);
+      border-color: rgba(60, 245, 198, 0.24);
+      color: #d4fff6;
+    }
+
+    .cellwars-card .tag-lime {
+      border-color: rgba(200, 255, 99, 0.28);
+      color: #e7ffb8;
+    }
+
+    /* NEON FRONTIER — scoped cyber-defense identity */
+    .neonfrontier-card {
+      border-color: rgba(0, 240, 255, 0.38);
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.6), 0 0 25px rgba(0, 240, 255, 0.16);
+    }
+
+    .neonfrontier-card:hover {
+      border-color: #00f0ff;
+      box-shadow: 0 15px 45px rgba(0, 0, 0, 0.75), 0 0 48px rgba(0, 240, 255, 0.4), 0 0 34px rgba(255, 0, 119, 0.16);
+    }
+
+    .neonfrontier-banner {
+      background:
+        radial-gradient(circle at 62% 42%, rgba(0, 240, 255, 0.16) 0%, rgba(30, 12, 66, 0.55) 35%, #05040d 100%);
+      border-bottom-color: rgba(0, 240, 255, 0.24);
+    }
+
+    .neonfrontier-card .card-badge {
+      right: 14px;
+      background: linear-gradient(135deg, #ff0077, #7000ff);
+      color: #fff;
+      box-shadow: 0 0 14px rgba(255, 0, 119, 0.5);
+    }
+
+    .neonfrontier-card .card-badge.tag-td {
+      right: auto;
+      left: 14px;
+      background: rgba(5, 17, 28, 0.86);
+      border: 1px solid rgba(0, 240, 255, 0.5);
+      color: #9ff9ff;
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.22);
+    }
+
+    .neonfrontier-art {
+      width: 100%;
+      height: 100%;
+      display: block;
+      transition: transform 0.4s ease;
+    }
+
+    .neonfrontier-card:hover .neonfrontier-art {
+      transform: scale(1.035);
+    }
+
+    .nf-hub-ring,
+    .nf-hub-core {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .nf-hub-ring {
+      animation: nf-hub-spin 20s linear infinite;
+    }
+
+    .nf-hub-core {
+      animation: nf-hub-pulse 2.8s ease-in-out infinite;
+    }
+
+    @keyframes nf-hub-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes nf-hub-pulse {
+      0%, 100% { opacity: 0.82; transform: scale(0.96); }
+      50% { opacity: 1; transform: scale(1.05); }
+    }
+
+    .neonfrontier-card .game-title {
+      color: #e4fdff;
+      text-shadow: 0 0 12px rgba(0, 240, 255, 0.75);
+    }
+
+    .neonfrontier-card .card-btn {
+      background: linear-gradient(135deg, #00f0ff, #0077ff 55%, #7000ff);
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.42);
+    }
+
+    .neonfrontier-card:hover .card-btn {
+      background: linear-gradient(135deg, #7ffaff, #00c8ff 48%, #b26bff);
+      box-shadow: 0 0 32px rgba(0, 240, 255, 0.78), 0 0 20px rgba(255, 0, 119, 0.2);
+    }
+
+    .neonfrontier-card .feature-tag {
+      background: rgba(0, 240, 255, 0.07);
+      border-color: rgba(0, 240, 255, 0.24);
+      color: #d4faff;
+    }
+
+    .neonfrontier-card .tag-cyan {
+      border-color: rgba(0, 240, 255, 0.34);
+      color: #9ff9ff;
+    }
+
+    .neonfrontier-card .tag-pink {
+      border-color: rgba(255, 0, 119, 0.3);
+      color: #ffc1dc;
+    }
+
+    /* Snake Card */
+    .snake-card {
+      border-color: rgba(0, 240, 255, 0.38);
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.6), 0 0 25px rgba(0, 240, 255, 0.16);
+    }
+
+    .snake-card:hover {
+      border-color: #00f0ff;
+      box-shadow: 0 15px 45px rgba(0, 0, 0, 0.75), 0 0 48px rgba(0, 240, 255, 0.4), 0 0 34px rgba(255, 0, 119, 0.16);
+    }
+
+    .snake-banner {
+      background:
+        radial-gradient(circle at 40% 45%, rgba(0, 240, 255, 0.14) 0%, rgba(20, 8, 44, 0.55) 40%, #05040d 100%);
+      border-bottom-color: rgba(0, 240, 255, 0.24);
+    }
+
+    .snake-card .card-badge {
+      right: 14px;
+      background: linear-gradient(135deg, #ff007f, #7000ff);
+      color: #fff;
+      box-shadow: 0 0 14px rgba(255, 0, 127, 0.5);
+    }
+
+    .snake-card .card-badge.tag-arcade {
+      right: auto;
+      left: 14px;
+      background: rgba(5, 17, 28, 0.86);
+      border: 1px solid rgba(0, 240, 255, 0.5);
+      color: #9ff9ff;
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.22);
+    }
+
+    .snake-art {
+      width: 100%;
+      height: 100%;
+      display: block;
+      transition: transform 0.4s ease;
+    }
+
+    .snake-card:hover .snake-art {
+      transform: scale(1.035);
+    }
+
+    .snake-card .game-title {
+      color: #e4fdff;
+      text-shadow: 0 0 12px rgba(0, 240, 255, 0.75);
+    }
+
+    .snake-card .card-btn {
+      background: linear-gradient(135deg, #00f0ff, #0077ff);
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.42);
+    }
+
+    .snake-card:hover .card-btn {
+      background: linear-gradient(135deg, #7ffaff, #00c8ff 48%, #b26bff);
+      box-shadow: 0 0 32px rgba(0, 240, 255, 0.78), 0 0 20px rgba(255, 0, 127, 0.2);
+    }
+
+    .snake-card .feature-tag {
+      background: rgba(0, 240, 255, 0.07);
+      border-color: rgba(0, 240, 255, 0.24);
+      color: #d4faff;
+    }
+
+    .snake-card .tag-pink {
+      border-color: rgba(255, 0, 127, 0.3);
+      color: #ffc1dc;
+    }
+
+    .sn-hub-food {
+      animation: sn-hub-pulse 2s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    @keyframes sn-hub-pulse {
+      0%, 100% { opacity: 0.85; transform: scale(0.92); }
+      50% { opacity: 1; transform: scale(1.12); }
+    }
+
+    /* Placeholder Card for upcoming games */
+    .game-card.placeholder {
+      border: 1.5px dashed rgba(255, 255, 255, 0.2);
+      box-shadow: none;
+      opacity: 0.65;
+      cursor: default;
+    }
+
+    .game-card.placeholder:hover {
+      transform: none;
+      border-color: rgba(255, 255, 255, 0.35);
+      box-shadow: none;
+    }
+
+    /* Footer */
+    footer {
+      position: relative;
+      z-index: 2;
+      margin-top: auto;
+      padding: 24px;
+      text-align: center;
+      font-family: 'Orbitron', monospace;
+      font-size: 12px;
+      letter-spacing: 1.5px;
+      color: #5d6f8f;
+    }
+  </style>
+  <link rel="stylesheet" href="shared/accounts/account.css">
+  <link rel="stylesheet" href="shared/social/social.css">
+  <link rel="stylesheet" href="shared/multiplayer/multiplayer.css">
+  <link rel="stylesheet" href="shared/better.css">
+</head>
+<body>
+
+  <!-- Animated Starfield Background -->
+  <canvas id="bg-canvas"></canvas>
+  <div class="vignette"></div>
+
+  <!-- Header Section -->
+  <header class="hub-header">
+    <div class="account-bar" id="account-bar" aria-label="Spielerkonto">
+      <div class="account-guest" id="account-guest">
+        <button class="account-btn account-btn--quiet" type="button" data-account-action="login" disabled>Anmelden</button>
+        <button class="account-btn account-btn--primary" type="button" data-account-action="register" disabled>Registrieren</button>
+      </div>
+      <button class="account-btn account-btn--quiet lobby-trigger" id="lobby-trigger" type="button"
+        aria-controls="lobby-dialog" aria-haspopup="dialog" hidden>
+        Lobby<span class="social-badge" id="lobby-badge" hidden></span>
+      </button>
+      <button class="account-btn account-btn--quiet social-trigger" id="social-trigger" type="button"
+        aria-controls="social-dialog" aria-haspopup="dialog" hidden>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <circle cx="9" cy="7" r="3"></circle>
+          <path d="M3 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 4a3 3 0 0 1 0 6m2 4a4 4 0 0 1 3 4v2"></path>
+        </svg>
+        Freunde<span class="social-badge" id="social-badge" hidden></span>
+      </button>
+      <button class="account-trigger" id="account-trigger" type="button" data-account-action="toggle"
+        aria-expanded="false" aria-controls="account-popover" hidden>
+        <img class="account-avatar" id="account-avatar" alt="" width="30" height="30">
+        <span id="account-name">Spielerprofil</span>
+        <span class="account-chevron" aria-hidden="true"></span>
+      </button>
+      <div class="account-popover" id="account-popover" hidden>
+        <p class="account-popover-title" id="account-popover-title">Spielerprofil</p>
+        <button type="button" data-account-action="profile" id="account-profile-action">Profil bearbeiten</button>
+        <button type="button" data-account-action="logout">Abmelden</button>
+      </div>
+      <p class="account-notice" id="account-notice" role="status" aria-atomic="true"></p>
+      <p class="account-notice social-notice" id="social-notice" role="status" aria-atomic="true"></p>
+    </div>
+    <h1 class="hub-title">MY GAME HUB</h1>
+    <div class="hub-subtitle">ARCADE & GAMES ZENTRALE</div>
+  </header>
+
+  <!-- Main Content -->
+  <main>
+    <div class="section-title">
+      <span>🕹️</span> VERFÜGBARE SPIELE
+    </div>
+
+    <input class="hub-search" id="hub-search" type="search" placeholder="Spiel suchen …" aria-label="Spiel suchen">
+    <p class="hub-empty" id="hub-empty" role="status" hidden>Kein Spiel gefunden. Versuch ein anderes Wort.</p>
+    <div class="games-grid">
+      <!-- 1. Space Shooter Featured Card -->
+      <a href="space-shooter/index.html" class="game-card">
+        <div class="card-banner">
+          <div class="card-badge tag-60fps">60 FPS • CANVAS</div>
+          <div class="card-badge">DELUXE EDITION</div>
+          <div class="banner-graphic">
+            <svg class="ship-icon" viewBox="0 0 100 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Glow Wings -->
+              <path d="M50 8L82 85L50 68L18 85L50 8Z" fill="#0f172a" stroke="#00f0ff" stroke-width="4" stroke-linejoin="round"/>
+              <path d="M50 20L72 75L50 64L28 75L50 20Z" fill="#1e293b"/>
+              <!-- Glowing Cockpit -->
+              <ellipse cx="50" cy="46" rx="8" ry="18" fill="#00f0ff"/>
+              <ellipse cx="50" cy="46" rx="4" ry="10" fill="#ffffff"/>
+              <!-- Thruster Flame -->
+              <path d="M42 78L50 104L58 78Z" fill="#ff007f" filter="drop-shadow(0 0 10px #ff007f)"/>
+              <path d="M46 78L50 96L54 78Z" fill="#ffe600"/>
+              <!-- Wingtip Guns -->
+              <rect x="14" y="60" width="5" height="18" fill="#ff007f" rx="2"/>
+              <rect x="81" y="60" width="5" height="18" fill="#ff007f" rx="2"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="card-content">
+          <div>
+            <div class="game-title">
+              <span>🚀</span> SPACE SHOOTER
+            </div>
+            <p class="game-desc" style="margin-top: 8px;">
+              Epischer Retro-Sci-Fi Weltraum-Shooter mit rasanter 60-FPS-Action, 4 Schwierigkeitsgraden, 
+              neu gestalteten Bosskämpfen, permanentem Hangar-Upgrade-Shop und Savegame-System.
+            </p>
+          </div>
+
+          <div class="feature-tags">
+            <span class="feature-tag">⚔️ 4 Schwierigkeiten</span>
+            <span class="feature-tag">👾 Epische Bosse</span>
+            <span class="feature-tag">🛠️ Upgrade-Hangar</span>
+            <span class="feature-tag">🏆 Erfolge</span>
+            <span class="feature-tag">💾 Speicherstand</span>
+          </div>
+
+          <div class="card-btn">
+            <span>SPIEL STARTEN</span>
+            <span>➔</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- 2. CELL WARS -->
+      <a href="cell-wars/index.html" class="game-card cellwars-card">
+        <div class="card-banner cellwars-banner">
+          <div class="card-badge tag-bio">BIO-ARENA</div>
+          <div class="card-badge">NEU</div>
+          <div class="banner-graphic">
+            <svg class="cellwars-art" viewBox="0 0 380 220" role="img" aria-label="Mikro-Arena mit leuchtenden Zellen und Nahrungspartikeln">
+              <defs>
+                <radialGradient id="cwHubCellA" cx="34%" cy="28%" r="78%">
+                  <stop offset="0" stop-color="#e7fff9"/>
+                  <stop offset="0.28" stop-color="#78ffe3"/>
+                  <stop offset="0.72" stop-color="#26cdb0"/>
+                  <stop offset="1" stop-color="#07594f"/>
+                </radialGradient>
+                <radialGradient id="cwHubCellLime" cx="32%" cy="28%" r="76%">
+                  <stop offset="0" stop-color="#f4ffd2"/>
+                  <stop offset="0.38" stop-color="#c8ff63"/>
+                  <stop offset="1" stop-color="#4b7a08"/>
+                </radialGradient>
+                <radialGradient id="cwHubCellMagenta" cx="32%" cy="28%" r="76%">
+                  <stop offset="0" stop-color="#ffd8f2"/>
+                  <stop offset="0.4" stop-color="#ff59c7"/>
+                  <stop offset="1" stop-color="#6c0a4e"/>
+                </radialGradient>
+                <pattern id="cwHubGrid" width="38" height="38" patternUnits="userSpaceOnUse">
+                  <path d="M38 0H0V38" fill="none" stroke="#5ff5d9" stroke-opacity="0.09" stroke-width="1"/>
+                </pattern>
+                <filter id="cwHubGlow" x="-70%" y="-70%" width="240%" height="240%">
+                  <feGaussianBlur stdDeviation="7" result="blur"/>
+                  <feMerge>
+                    <feMergeNode in="blur"/>
+                    <feMergeNode in="SourceGraphic"/>
+                  </feMerge>
+                </filter>
+              </defs>
+
+              <rect width="380" height="220" fill="url(#cwHubGrid)"/>
+              <circle cx="205" cy="110" r="72" fill="none" stroke="#8affea" stroke-opacity="0.28" stroke-width="1.3" stroke-dasharray="4 7"/>
+              <circle cx="205" cy="110" r="85" fill="none" stroke="#5ff5d9" stroke-opacity="0.08" stroke-width="1"/>
+
+              <g class="cellwars-cell-magenta" filter="url(#cwHubGlow)">
+                <circle cx="102" cy="164" r="18" fill="url(#cwHubCellMagenta)" stroke="#ff9ade" stroke-opacity="0.75" stroke-width="1.2"/>
+                <circle cx="97" cy="158" r="5.2" fill="#fff" opacity="0.35"/>
+              </g>
+
+              <g class="cellwars-cell-lime" filter="url(#cwHubGlow)">
+                <circle cx="291" cy="162" r="27" fill="url(#cwHubCellLime)" stroke="#dcff9a" stroke-opacity="0.8" stroke-width="1.4"/>
+                <circle cx="283" cy="153" r="7.4" fill="#fff" opacity="0.34"/>
+                <circle cx="291" cy="162" r="9.5" fill="#f5ffd6" opacity="0.08"/>
+              </g>
+
+              <g class="cellwars-cell-main" filter="url(#cwHubGlow)">
+                <circle cx="205" cy="110" r="56" fill="url(#cwHubCellA)" stroke="#b6fff0" stroke-width="1.8"/>
+                <circle cx="205" cy="110" r="37" fill="none" stroke="#d8fff8" stroke-opacity="0.16" stroke-width="1"/>
+                <circle cx="188" cy="91" r="15" fill="#fff" opacity="0.26"/>
+                <circle cx="205" cy="110" r="18" fill="#eafffb" opacity="0.06"/>
+              </g>
+
+              <g opacity="0.95">
+                <circle cx="62" cy="58" r="3.4" fill="#ff59c7" filter="url(#cwHubGlow)"/>
+                <circle cx="121" cy="43" r="2.6" fill="#c8ff63"/>
+                <circle cx="306" cy="53" r="3.2" fill="#3cf5c6"/>
+                <circle cx="331" cy="113" r="2.4" fill="#ffd75e"/>
+                <circle cx="66" cy="139" r="2.7" fill="#c8ff63"/>
+                <circle cx="154" cy="190" r="3.1" fill="#3cf5c6"/>
+                <circle cx="253" cy="49" r="2.4" fill="#ff59c7"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <div class="card-content">
+          <div>
+            <div class="game-title">
+              <span>🧫</span> CELL WARS
+            </div>
+            <p class="game-desc" style="margin-top: 8px;">
+              Lebendige Mikro-Arena: Friss, wachse und teile deine Zelle. Entkomme bis zu 20
+              lokalen KI-Jägern, erklimme die Rangliste und dominiere das Becken.
+            </p>
+          </div>
+
+          <div class="feature-tags">
+            <span class="feature-tag">🧫 4 Schwierigkeiten</span>
+            <span class="feature-tag">🤖 Lokale KI-Bots</span>
+            <span class="feature-tag tag-lime">⚡ Teilen &amp; Mergen</span>
+            <span class="feature-tag tag-lime">🎨 10 Zellstämme</span>
+            <span class="feature-tag">💾 Lokales Profil</span>
+          </div>
+
+          <div class="card-btn">
+            <span>ARENA BETRETEN</span>
+            <span>➔</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- 3. NEON FRONTIER: LAST DEFENSE -->
+      <a href="neon-frontier/index.html" class="game-card neonfrontier-card">
+        <div class="card-banner neonfrontier-banner">
+          <div class="card-badge tag-td">TOWER DEFENSE</div>
+          <div class="card-badge">NEU</div>
+          <div class="banner-graphic">
+            <svg class="neonfrontier-art" viewBox="0 0 380 220" role="img" aria-label="Cyberpunk-Stadt mit Verteidigungsroute, Türmen und Energiekern">
+              <defs>
+                <linearGradient id="nfHubSky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#101b38"/>
+                  <stop offset="0.55" stop-color="#0a1024"/>
+                  <stop offset="1" stop-color="#05040d"/>
+                </linearGradient>
+                <radialGradient id="nfHubCore" cx="38%" cy="34%" r="70%">
+                  <stop offset="0" stop-color="#ffffff"/>
+                  <stop offset="0.28" stop-color="#9ffcff"/>
+                  <stop offset="0.7" stop-color="#00f0ff"/>
+                  <stop offset="1" stop-color="#0077ff"/>
+                </radialGradient>
+                <linearGradient id="nfHubBeam" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#00f0ff" stop-opacity="0"/>
+                  <stop offset="0.5" stop-color="#00f0ff" stop-opacity="0.8"/>
+                  <stop offset="1" stop-color="#ff0077" stop-opacity="0"/>
+                </linearGradient>
+                <pattern id="nfHubGrid" width="38" height="38" patternUnits="userSpaceOnUse">
+                  <path d="M38 0H0V38" fill="none" stroke="#00f0ff" stroke-opacity="0.08" stroke-width="1"/>
+                </pattern>
+                <filter id="nfHubGlow" x="-80%" y="-80%" width="260%" height="260%">
+                  <feGaussianBlur stdDeviation="5" result="blur"/>
+                  <feMerge>
+                    <feMergeNode in="blur"/>
+                    <feMergeNode in="SourceGraphic"/>
+                  </feMerge>
+                </filter>
+              </defs>
+
+              <rect width="380" height="220" fill="url(#nfHubSky)"/>
+              <rect width="380" height="220" fill="url(#nfHubGrid)"/>
+              <circle cx="300" cy="110" r="92" fill="#00f0ff" opacity="0.035"/>
+
+              <!-- Skyline -->
+              <g opacity="0.92">
+                <rect x="14" y="72" width="34" height="112" fill="#07101f" stroke="#00f0ff" stroke-opacity="0.2"/>
+                <rect x="54" y="96" width="26" height="88" fill="#0a0b1a" stroke="#ff0077" stroke-opacity="0.18"/>
+                <rect x="86" y="52" width="40" height="132" fill="#07101f" stroke="#00f0ff" stroke-opacity="0.22"/>
+                <rect x="132" y="86" width="28" height="98" fill="#0a0b1a" stroke="#ff0077" stroke-opacity="0.2"/>
+                <rect x="166" y="38" width="46" height="146" fill="#07101f" stroke="#00f0ff" stroke-opacity="0.22"/>
+                <rect x="218" y="80" width="30" height="104" fill="#0a0b1a" stroke="#ff0077" stroke-opacity="0.18"/>
+                <rect x="254" y="58" width="38" height="126" fill="#07101f" stroke="#00f0ff" stroke-opacity="0.2"/>
+                <rect x="326" y="76" width="38" height="108" fill="#0a0b1a" stroke="#ff0077" stroke-opacity="0.18"/>
+                <g fill="#00f0ff" opacity="0.4">
+                  <rect x="20" y="82" width="4" height="3"/><rect x="30" y="96" width="4" height="3"/>
+                  <rect x="20" y="116" width="4" height="3"/><rect x="36" y="136" width="4" height="3"/>
+                  <rect x="94" y="64" width="5" height="3"/><rect x="108" y="82" width="5" height="3"/>
+                  <rect x="94" y="108" width="5" height="3"/><rect x="112" y="134" width="5" height="3"/>
+                  <rect x="176" y="52" width="5" height="3"/><rect x="192" y="74" width="5" height="3"/>
+                  <rect x="176" y="102" width="5" height="3"/><rect x="198" y="130" width="5" height="3"/>
+                  <rect x="262" y="70" width="5" height="3"/><rect x="278" y="92" width="5" height="3"/>
+                  <rect x="262" y="120" width="5" height="3"/><rect x="334" y="92" width="5" height="3"/>
+                  <rect x="348" y="116" width="5" height="3"/>
+                </g>
+                <g fill="#ff0077" opacity="0.34">
+                  <rect x="62" y="108" width="4" height="3"/><rect x="70" y="132" width="4" height="3"/>
+                  <rect x="140" y="98" width="4" height="3"/><rect x="140" y="124" width="4" height="3"/>
+                  <rect x="226" y="92" width="4" height="3"/><rect x="232" y="120" width="4" height="3"/>
+                </g>
+                <rect x="106" y="34" width="2" height="18" fill="#00f0ff" opacity="0.45"/>
+                <circle cx="107" cy="32" r="2.5" fill="#00f0ff" filter="url(#nfHubGlow)"/>
+                <rect x="188" y="20" width="2" height="18" fill="#ff0077" opacity="0.5"/>
+                <circle cx="189" cy="18" r="2.5" fill="#ff0077" filter="url(#nfHubGlow)"/>
+              </g>
+
+              <!-- Defense route -->
+              <polyline points="8,166 74,166 74,88 152,88 152,166 232,166 232,112 300,112" fill="none" stroke="#00c9e8" stroke-opacity="0.16" stroke-width="23" stroke-linecap="round" stroke-linejoin="round"/>
+              <polyline points="8,166 74,166 74,88 152,88 152,166 232,166 232,112 300,112" fill="none" stroke="#081a28" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+              <polyline points="8,166 74,166 74,88 152,88 152,166 232,166 232,112 300,112" fill="none" stroke="url(#nfHubBeam)" stroke-width="1.5" stroke-dasharray="5 6" stroke-linecap="round" stroke-linejoin="round"/>
+
+              <!-- Defense turrets -->
+              <g filter="url(#nfHubGlow)">
+                <g transform="translate(42 134)">
+                  <circle r="8" fill="#061522" stroke="#00f0ff" stroke-width="1.2"/>
+                  <circle r="3" fill="#00f0ff"/><path d="M0 0L11 -5" stroke="#00f0ff" stroke-width="2"/>
+                </g>
+                <g transform="translate(108 126)">
+                  <circle r="8" fill="#061522" stroke="#ff0077" stroke-width="1.2"/>
+                  <circle r="3" fill="#ff0077"/><path d="M0 0L-10 -5" stroke="#ff0077" stroke-width="2"/>
+                </g>
+                <g transform="translate(204 126)">
+                  <circle r="8" fill="#061522" stroke="#00f0ff" stroke-width="1.2"/>
+                  <circle r="3" fill="#00f0ff"/><path d="M0 0L10 -4" stroke="#00f0ff" stroke-width="2"/>
+                </g>
+                <g transform="translate(268 150)">
+                  <circle r="8" fill="#061522" stroke="#ffe600" stroke-width="1.2"/>
+                  <circle r="3" fill="#ffe600"/><path d="M0 0L0 -11" stroke="#ffe600" stroke-width="2"/>
+                </g>
+              </g>
+
+              <!-- Incoming machines -->
+              <g filter="url(#nfHubGlow)">
+                <path d="M20 166L30 161L30 171Z" fill="#ff0077"/>
+                <path d="M88 88L98 83L98 93Z" fill="#ff6b9d"/>
+                <path d="M124 166L134 161L134 171Z" fill="#ffb347"/>
+              </g>
+
+              <!-- Energy core -->
+              <g transform="translate(300 112)">
+                <circle r="31" fill="#00f0ff" opacity="0.06"/>
+                <circle class="nf-hub-ring" r="24" fill="none" stroke="#00f0ff" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="6 5"/>
+                <circle r="18" fill="none" stroke="#ff0077" stroke-opacity="0.36" stroke-width="1"/>
+                <circle class="nf-hub-core" r="11" fill="url(#nfHubCore)" filter="url(#nfHubGlow)"/>
+                <circle r="4" fill="#ffffff"/>
+                <g fill="#00f0ff" opacity="0.8">
+                  <circle cx="0" cy="-27" r="1.6"/><circle cx="26" cy="0" r="1.6"/>
+                  <circle cx="0" cy="27" r="1.6"/><circle cx="-26" cy="0" r="1.6"/>
+                </g>
+              </g>
+
+              <!-- Scanline accents -->
+              <rect x="0" y="196" width="380" height="1" fill="#00f0ff" opacity="0.16"/>
+              <rect x="0" y="204" width="380" height="1" fill="#ff0077" opacity="0.1"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="card-content">
+          <div>
+            <div class="game-title">
+              <span>◈</span> NEON FRONTIER
+            </div>
+            <p class="game-desc" style="margin-top: 8px;">
+              Cyberpunk Tower Defense um den letzten Energiekern: 5 Turmklassen, 30 Wellen,
+              3 Bosse, vier Schwierigkeitsgrade, Forschung, Doktrin und aktive Spezialfähigkeiten.
+            </p>
+          </div>
+
+          <div class="feature-tags">
+            <span class="feature-tag">🏙️ 3 Karten</span>
+            <span class="feature-tag">🛡️ 30 Wellen</span>
+            <span class="feature-tag tag-cyan">⚡ 4 Fähigkeiten</span>
+            <span class="feature-tag tag-pink">☠ 3 Bosse</span>
+            <span class="feature-tag">⌬ Tech-Tree</span>
+            <span class="feature-tag">💾 Save &amp; Resume</span>
+          </div>
+
+          <div class="card-btn">
+            <span>VERTEIDIGUNG STARTEN</span>
+            <span>➔</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- 4. Snake Card -->
+      <a href="snake/index.html" class="game-card snake-card">
+        <div class="card-banner snake-banner">
+          <div class="card-badge tag-arcade">ARCADE</div>
+          <div class="card-badge">NEU</div>
+          <div class="banner-graphic">
+            <svg class="snake-art" viewBox="0 0 380 220" role="img" aria-label="Neon-Schlange auf leuchtendem Raster, die einen Energie-Orb verfolgt">
+              <defs>
+                <pattern id="snHubGrid" width="38" height="38" patternUnits="userSpaceOnUse">
+                  <path d="M38 0H0V38" fill="none" stroke="#00f0ff" stroke-opacity="0.1" stroke-width="1"/>
+                </pattern>
+                <radialGradient id="snHubFood" cx="50%" cy="50%" r="50%">
+                  <stop offset="0" stop-color="#ffffff"/>
+                  <stop offset="0.4" stop-color="#ff4fa8"/>
+                  <stop offset="1" stop-color="#ff007f"/>
+                </radialGradient>
+                <filter id="snHubGlow" x="-80%" y="-80%" width="260%" height="260%">
+                  <feGaussianBlur stdDeviation="4" result="blur"/>
+                  <feMerge>
+                    <feMergeNode in="blur"/>
+                    <feMergeNode in="SourceGraphic"/>
+                  </feMerge>
+                </filter>
+              </defs>
+
+              <rect width="380" height="220" fill="#05040d"/>
+              <rect width="380" height="220" fill="url(#snHubGrid)"/>
+              <circle cx="160" cy="105" r="85" fill="#00f0ff" opacity="0.04"/>
+
+              <!-- Snake body -->
+              <g filter="url(#snHubGlow)">
+                <polyline points="40,170 100,170 100,110 220,110 220,150 320,150"
+                  fill="none" stroke="rgba(0,240,255,0.35)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+                <polyline points="40,170 100,170 100,110 220,110 220,150 320,150"
+                  fill="none" stroke="#00f0ff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+                <polyline points="40,170 100,170 100,110 220,110 220,150 320,150"
+                  fill="none" stroke="#bffdff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 10"/>
+              </g>
+
+              <!-- Head -->
+              <g filter="url(#snHubGlow)" transform="translate(320 150)">
+                <circle r="9" fill="#e0fdff"/>
+                <circle cx="3" cy="-2" r="1.8" fill="#05040d"/>
+              </g>
+
+              <!-- Food orb -->
+              <circle class="sn-hub-food" cx="320" cy="110" r="10" fill="url(#snHubFood)" filter="url(#snHubGlow)"/>
+              <circle cx="320" cy="110" r="16" fill="none" stroke="#ff007f" stroke-opacity="0.3" stroke-dasharray="3 5"/>
+
+              <!-- Score digits -->
+              <text x="24" y="46" font-family="Orbitron, sans-serif" font-size="20" font-weight="900" fill="#00f0ff" opacity="0.5" letter-spacing="4">SCORE 040</text>
+
+              <!-- Scanlines -->
+              <rect x="0" y="196" width="380" height="1" fill="#00f0ff" opacity="0.16"/>
+              <rect x="0" y="204" width="380" height="1" fill="#ff007f" opacity="0.1"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="card-content">
+          <div>
+            <div class="game-title">
+              <span>⌗</span> NEON SNAKE
+            </div>
+            <p class="game-desc" style="margin-top: 8px;">
+              Der Klassiker im 80er-Neon-Look: Sammle Energie-Orbs, wachse schneller als
+              deine Reflexe und steigere die Geschwindigkeit mit jedem Treffer.
+            </p>
+          </div>
+
+          <div class="feature-tags">
+            <span class="feature-tag">⚡ Speed-Ramp</span>
+            <span class="feature-tag tag-pink">⬤ Endless</span>
+            <span class="feature-tag">📱 Touch D-Pad</span>
+            <span class="feature-tag">💾 Highscore</span>
+          </div>
+
+          <div class="card-btn">
+            <span>SCHLANGE ZÄHMEN</span>
+            <span>➔</span>
+          </div>
+        </div>
+      </a>
+
+      <a href="terra-ascend/index.html" class="game-card terra-card">
+        <div class="card-banner terra-banner">
+          <canvas class="terra-banner-art" width="704" height="396" role="img" aria-label="Eine bewaldete Berglandschaft mit beleuchteter Hütte und einer glühenden Kristallhöhle"></canvas>
+          <div class="card-badge terra-category">2D SANDBOX RPG</div>
+          <div class="card-badge terra-new">NEW ADVENTURE</div>
+        </div>
+        <div class="card-content">
+          <div>
+            <div class="game-title"><span aria-hidden="true">◇</span> TERRA ASCEND</div>
+            <p class="game-desc terra-description">Erkunde eine Welt aus uralten Wäldern, schwebenden Inseln und leuchtenden Kristallhöhlen. Baue dir ein Zuhause, schmiede neue Ausrüstung und stelle dich den Hütern der Tiefe.</p>
+          </div>
+          <div class="feature-tags">
+            <span class="feature-tag">Prozedurale Welten</span>
+            <span class="feature-tag">Bergbau &amp; Bauen</span>
+            <span class="feature-tag">Crafting</span>
+            <span class="feature-tag">3 Bosse</span>
+            <span class="feature-tag">Save &amp; Resume</span>
+            <span class="feature-tag">Dynamisches Licht</span>
+          </div>
+          <div class="card-btn"><span>ABENTEUER STARTEN</span><span aria-hidden="true">➔</span></div>
+        </div>
+      </a>
+
+      <!-- 6. Placeholder Card for Future Games -->
+      <div class="game-card placeholder">
+        <div class="card-banner" style="background: radial-gradient(circle, #0e0a24 0%, #04020a 100%);">
+          <div style="font-family:'Orbitron'; font-size: 38px; color: rgba(255,255,255,0.15);">
+            ⏳
+          </div>
+        </div>
+
+        <div class="card-content">
+          <div>
+            <div class="game-title" style="color: #68799c; text-shadow: none;">
+              <span>🎲</span> WEITERE SPIELE
+            </div>
+            <p class="game-desc" style="margin-top: 8px; color: #5a6b8c;">
+              Hier können zukünftig weitere Arcade-Spiele, Minigames oder Prototypen hinzugefügt werden.
+            </p>
+          </div>
+
+          <div class="feature-tags">
+            <span class="feature-tag" style="border-color: rgba(255,255,255,0.1); color: #5a6b8c;">Demnächst verfügbar</span>
+          </div>
+
+          <div class="card-btn" style="background: #141724; color: #4e5b77; box-shadow: none; cursor: default;">
+            IN PLANUNG
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    MY GAME HUB • HTML5 ARCADE COLLECTION • LOCAL & OFFLINE PLAYABLE
+  </footer>
+  <dialog class="account-dialog" id="account-dialog" aria-labelledby="account-title" aria-describedby="account-description">
+    <div class="account-panel">
+      <button class="account-close" type="button" data-account-action="close" aria-label="Schliessen">×</button>
+      <h2 id="account-title"></h2>
+      <p class="account-description" id="account-description"></p>
+      <form class="account-form" id="account-form" method="dialog" novalidate>
+        <label class="account-field" data-account-field="email" hidden>
+          E-Mail-Adresse
+          <input name="email" type="email" autocomplete="email" maxlength="254" required>
+        </label>
+        <label class="account-field" data-account-field="password" hidden>
+          <span id="account-password-label">Passwort</span>
+          <input name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <label class="account-field" data-account-field="confirmation" hidden>
+          Passwort bestätigen
+          <input name="confirmation" type="password" autocomplete="new-password" required>
+        </label>
+        <label class="account-field" data-account-field="username" hidden>
+          Benutzername
+          <input name="username" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
+            maxlength="20" aria-describedby="account-name-hint" required>
+          <span id="account-name-hint">3–20 Zeichen mit A–Z, 0–9 oder Unterstrich.</span>
+        </label>
+        <fieldset class="account-avatars" data-account-field="avatar" hidden>
+          <legend>Gaming-Avatar</legend>
+          <div class="account-avatar-grid" id="account-avatar-grid"></div>
+        </fieldset>
+        <p class="account-feedback" id="account-feedback" role="status" aria-atomic="true"></p>
+        <button class="account-btn account-btn--primary account-submit" id="account-submit" type="submit">
+          <span class="account-spinner" aria-hidden="true" hidden></span>
+          <span id="account-submit-label"></span>
+        </button>
+      </form>
+      <div class="account-links" id="account-links"></div>
+    </div>
+  </dialog>
+  <dialog class="account-dialog lobby-dialog" id="lobby-dialog" aria-labelledby="lobby-title">
+    <div class="social-panel">
+      <div class="social-heading">
+        <h2 id="lobby-title">Multiplayer-Lobby</h2>
+        <button class="account-close" type="button" id="lobby-close" aria-label="Lobby-Panel schliessen">×</button>
+      </div>
+      <nav class="lobby-tabs" aria-label="Multiplayer">
+        <button type="button" data-lobby-view="room" aria-pressed="true">Lobby</button>
+        <button type="button" data-lobby-view="invites" aria-pressed="false">Einladungen</button>
+        <button type="button" data-lobby-view="privacy" aria-pressed="false">Privatsphäre</button>
+      </nav>
+      <div class="social-state">
+        <span class="account-spinner" id="lobby-spinner" aria-hidden="true" hidden></span>
+        <p id="lobby-feedback" role="status" aria-atomic="true"></p>
+      </div>
+      <div id="lobby-content" class="lobby-content"></div>
+    </div>
+  </dialog>
+  <dialog class="account-dialog social-dialog" id="social-dialog" aria-labelledby="social-title">
+    <div class="social-panel">
+      <div class="social-heading">
+        <div>
+          <h2 id="social-title">Freunde</h2>
+          <p id="social-friend-count" class="social-muted"></p>
+        </div>
+        <button class="account-close" type="button" id="social-close" aria-label="Freunde-Panel schliessen">×</button>
+      </div>
+      <div class="social-tabs" role="tablist" aria-label="Freunde-Panel">
+        <button type="button" role="tab" id="social-friends-tab" aria-controls="social-friends"
+          aria-selected="true" data-social-tab="friends">Freunde</button>
+        <button type="button" role="tab" id="social-requests-tab" aria-controls="social-requests"
+          aria-selected="false" data-social-tab="requests" tabindex="-1">
+          Anfragen<span id="social-inbox-count" aria-hidden="true" hidden></span>
+        </button>
+        <button type="button" role="tab" id="social-search-tab" aria-controls="social-search"
+          aria-selected="false" data-social-tab="search" tabindex="-1">Hinzufügen</button>
+        <button type="button" role="tab" id="social-privacy-tab" aria-controls="social-privacy"
+          aria-selected="false" data-social-tab="privacy" tabindex="-1">Privatsphäre</button>
+      </div>
+      <div class="social-state">
+        <span class="account-spinner" id="social-spinner" aria-hidden="true" hidden></span>
+        <p id="social-feedback" role="status" aria-atomic="true"></p>
+        <button class="social-inline" type="button" id="social-retry" hidden>Erneut laden</button>
+      </div>
+      <div role="tabpanel" id="social-friends" aria-labelledby="social-friends-tab" tabindex="0">
+        <div id="social-friend-list"></div>
+      </div>
+      <div role="tabpanel" id="social-requests" aria-labelledby="social-requests-tab" tabindex="0" hidden>
+        <div id="social-request-list"></div>
+      </div>
+      <div role="tabpanel" id="social-search" aria-labelledby="social-search-tab" hidden>
+        <form class="social-form" id="social-search-form" method="dialog">
+          <label class="account-field">
+            Exakter Benutzername
+            <input name="username" type="text" maxlength="20" autocomplete="off" autocapitalize="off"
+              spellcheck="false" required>
+          </label>
+          <button class="account-btn account-btn--primary" type="submit">Suchen</button>
+        </form>
+        <p class="social-muted">Du findest Spieler, die ihre Auffindbarkeit aktiviert haben.</p>
+        <div id="social-result"></div>
+      </div>
+      <div role="tabpanel" id="social-privacy" aria-labelledby="social-privacy-tab" hidden>
+        <form class="social-privacy" id="social-privacy-form" method="dialog">
+          <label class="social-checkbox">
+            <input type="checkbox" name="discoverable">
+            <span><strong>Über Benutzernamen auffindbar</strong>
+              <small>Erlaubt Anfragen von Spielern, die deinen genauen Namen kennen.</small></span>
+          </label>
+          <label class="account-field">
+            Online-Status
+            <select name="visibility">
+              <option value="private">Privat</option>
+              <option value="online">Online anzeigen</option>
+              <option value="invisible">Unsichtbar</option>
+            </select>
+          </label>
+          <label class="social-checkbox">
+            <input type="checkbox" name="share_game">
+            <span><strong>Aktuelles Spiel teilen</strong>
+              <small>Nur bestätigte Freunde sehen die Spielaktivität bei sichtbarem Online-Status.</small></span>
+          </label>
+          <button class="account-btn account-btn--primary" type="submit">Privatsphäre speichern</button>
+        </form>
+        <div id="social-block-list"></div>
+      </div>
+    </div>
+  </dialog>
+  <script defer src="shared/accounts/vendor/supabase-2.119.2.js"></script>
+  <script type="module" src="shared/accounts/main.js"></script>
+  <script type="module" src="terra-ascend/src/hub-card.js"></script>
+
+  <script>
+    // Subtle interactive starfield canvas in the background
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
+
+    window.addEventListener('resize', () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      initStars();
+    });
+
+    let stars = [];
+    function initStars() {
+      stars = [];
+      const count = Math.floor((width * height) / 9000);
+      for (let i = 0; i < count; i++) {
+        stars.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          radius: Math.random() * 1.5 + 0.4,
+          speed: Math.random() * 0.4 + 0.15,
+          twinkle: Math.random() * Math.PI * 2,
+          color: Math.random() > 0.8 ? '#00f0ff' : (Math.random() > 0.85 ? '#ff007f' : '#ffffff')
+        });
+      }
+    }
+    initStars();
+
+    function render() {
+      ctx.clearRect(0, 0, width, height);
+
+      // Deep space nebula glow
+      const grad = ctx.createRadialGradient(width * 0.5, height * 0.3, 100, width * 0.5, height * 0.3, width * 0.8);
+      grad.addColorStop(0, 'rgba(40, 15, 75, 0.2)');
+      grad.addColorStop(0.5, 'rgba(10, 25, 60, 0.1)');
+      grad.addColorStop(1, 'transparent');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, width, height);
+
+      // Draw twinkling stars
+      stars.forEach(s => {
+        s.y += s.speed;
+        s.twinkle += 0.03;
+        if (s.y > height) {
+          s.y = 0;
+          s.x = Math.random() * width;
+        }
+
+        const alpha = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(s.twinkle));
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = s.color;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      requestAnimationFrame(render);
+    }
+    render();
+  </script>
+<script src="shared/search.js"></script>
+</body>
+</html>
